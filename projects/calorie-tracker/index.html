@@ -2,13 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0a1020"><meta name="description" content="MealLens — a personal food-photo calorie journal by Harsh Dalai.">
+<meta name="theme-color" content="#0a1020"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" type="image/svg+xml" href="./icon.svg"><link rel="apple-touch-icon" href="./icon.svg"><meta name="description" content="MealLens — a personal food-photo calorie journal by Harsh Dalai.">
 <title>MealLens · Food & Calorie Journal</title>
 <style>
 :root{color-scheme:dark;--bg:#090e1b;--surface:#141e31;--stroke:#30415b;--txt:#edf5ff;--muted:#a1b1c8;--accent:#87e5be;--purple:#baaeff}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 75% 0,#30456e40,transparent 60%),var(--bg);color:var(--txt);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
 main{max-width:1080px;margin:auto;padding:20px 22px 80px}nav{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:10px 0 65px}nav a{color:#c2d4e7;text-decoration:none;font-size:14px}.brand{font-weight:800;font-size:20px;letter-spacing:-.5px}.brand span{color:var(--accent)}
-h1{font-size:clamp(35px,5vw,60px);letter-spacing:-.055em;line-height:1.12;margin:10px 0 14px}h2{letter-spacing:-.035em;font-size:23px;margin:0 0 14px}p{color:var(--muted)}.eyebrow{color:var(--accent);font-size:12px;text-transform:uppercase;letter-spacing:.15em;font-weight:700}.hero{margin-bottom:42px}.hero p{max-width:670px}
+.review-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(110px,.7fr) 100px 65px 40px;gap:8px;align-items:end;padding:12px 0;border-bottom:1px solid var(--stroke)}.review-grid label{margin:0 0 4px}.review-grid input,.review-grid select{padding:10px;font-size:13px}.review-grid button{height:42px;padding:9px 10px}.review-grid .remove{background:#422333;color:#ffdce5}.muted{color:var(--muted);font-size:12px}.review-total{font-weight:800;font-size:25px;color:var(--accent)}@media(max-width:600px){.review-grid{grid-template-columns:1fr 1fr 75px}.review-grid>div:first-child{grid-column:1/-1}.review-grid .remove{grid-column:3}}h1{font-size:clamp(35px,5vw,60px);letter-spacing:-.055em;line-height:1.12;margin:10px 0 14px}h2{letter-spacing:-.035em;font-size:23px;margin:0 0 14px}p{color:var(--muted)}.eyebrow{color:var(--accent);font-size:12px;text-transform:uppercase;letter-spacing:.15em;font-weight:700}.hero{margin-bottom:42px}.hero p{max-width:670px}
 .columns{display:grid;grid-template-columns:1fr 1fr;gap:20px}.card{background:linear-gradient(160deg,#18233a,#10192b);border:1px solid var(--stroke);border-radius:19px;padding:26px;min-width:0}.wide{grid-column:1/-1}
 label{display:block;font-size:13px;color:#c8d5e7;font-weight:600;margin:16px 0 7px}input,select{width:100%;background:#0b1527;color:var(--txt);border:1px solid #4b5b74;border-radius:10px;padding:13px;font:inherit;outline-offset:4px}input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:3px}input[type=file]{font-size:13px}button{border:0;cursor:pointer;padding:12px 16px;border-radius:10px;font:700 14px system-ui;background:var(--accent);color:#0b1d20}button.secondary{background:#2b3852;color:#e0e9f5;border:1px solid #455a79}button:disabled{opacity:.45;cursor:not-allowed}.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.row>*{flex:1}.row button{flex:0 0 auto}
 .note{font-size:12px;color:#9cabbe}.status{font-size:13px;color:var(--accent);min-height:20px}.preview{display:none;width:100%;max-height:300px;object-fit:contain;background:#090f1d;border-radius:14px;margin-top:14px;border:1px solid var(--stroke)}.preview.active{display:block}
@@ -21,7 +21,7 @@ label{display:block;font-size:13px;color:#c8d5e7;font-weight:600;margin:16px 0 7
 </head>
 <body>
 <main>
-<nav><a class="brand" href="../">Meal<span>Lens.</span></a><a href="../">← Back to Harsh's portfolio</a></nav>
+<nav><a class="brand" href="../">Meal<span>Lens.</span></a><div class="row" style="flex:0 1 auto"><button id="installApp" class="secondary hidden" type="button">Install app ↓</button><a href="../">← Portfolio</a></div></nav>
 <header class="hero"><span class="eyebrow">Project 01 / Food intelligence</span><h1>See your meals.<br>Understand your calories.</h1><p>Upload a food photo, optionally request an AI estimate once the secure backend is configured, and track meals over time. Your current journal stays in this browser.</p><span class="badge">Personal MVP · Browser-only storage</span></header>
 <div class="columns">
 <section class="card" aria-labelledby="profileTitle">
@@ -50,6 +50,14 @@ label{display:block;font-size:13px;color:#c8d5e7;font-weight:600;margin:16px 0 7
 </div>
 <div style="margin-top:20px" class="row"><button type="button" id="saveMeal">Save meal</button><span class="note">You can adjust an AI estimate before saving.</span></div>
 <p class="status" id="saveStatus" role="status"></p>
+</section>
+<section class="card wide" aria-labelledby="reviewTitle">
+<h2 id="reviewTitle">Review your plate</h2>
+<p class="note">Confirm food names and approximate Indian household portions before saving. You can add missing items, edit quantities or remove incorrect ones. Calculations below are approximate reference values, not AI photo results.</p>
+<div id="reviewItems"></div>
+<div class="utility" style="margin-top:18px"><button class="secondary" id="addReviewItem" type="button">+ Add food item</button><div><span class="muted">Estimated meal total</span><div class="review-total" id="reviewTotal">0 kcal</div></div></div>
+<p id="reviewStatus" class="status" role="status"></p>
+<button id="saveReviewed" type="button">Save reviewed meal</button>
 </section>
 <section class="card" aria-labelledby="historyTitle">
 <div class="utility"><h2 id="historyTitle">Meal history</h2><button class="secondary" type="button" id="export">Export JSON</button></div>
@@ -106,6 +114,60 @@ if(!user){$("saveStatus").textContent="Open a profile to export.";return;}
 const data=JSON.stringify({version:1,username:user,goal,meals:records},null,2);const blob=new Blob([data],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="meallens-"+user+"-"+localDate(new Date())+".json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 });
 $("analyze").addEventListener("click",()=>{$("aiStatus").textContent="AI is not configured. Never paste a private Gemini API key into a public GitHub Pages website.";});
+
+const units=[
+{label:"1 small katori (~100 ml)",g:100},
+{label:"1 medium katori (~150 ml)",g:150},
+{label:"1 big katori (~250 ml)",g:250},
+{label:"1 tablespoon (~15 g)",g:15},
+{label:"1 teaspoon (~5 g)",g:5},
+{label:"1 roti / piece (approx.)",g:40},
+{label:"100 grams",g:100}
+];
+let reviewItems=[];
+function makeReviewItem(data){
+return {id:crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random(),name:data&&data.name||"",quantity:data&&data.quantity||1,unit:data&&Number.isInteger(data.unit)?data.unit:1,kcalPer100g:data&&data.kcalPer100g||120};
+}
+function reviewKcal(item){return Math.round(Number(item.quantity)*units[item.unit].g*Number(item.kcalPer100g)/100);}
+function recalculateReview(){
+const total=reviewItems.reduce((sum,item)=>sum+reviewKcal(item),0);
+$("reviewTotal").textContent=total.toLocaleString()+" kcal";
+$("reviewStatus").textContent=reviewItems.some(item=>!item.name.trim()||!(item.quantity>0)||!(item.kcalPer100g>0))?"Enter a food name, quantity and calories per 100g for each item.":"Review the portions before saving. Photo estimation is not connected yet.";
+}
+function showReview(){
+const root=$("reviewItems");root.replaceChildren();
+reviewItems.forEach(item=>{
+const row=document.createElement("div");row.className="review-grid";
+const nameBox=document.createElement("div"),nameLabel=document.createElement("label"),name=document.createElement("input");
+nameLabel.textContent="Food name";name.maxLength=100;name.placeholder="e.g. dal, rice, paneer";name.value=item.name;
+name.addEventListener("input",()=>{item.name=name.value;recalculateReview();});nameBox.append(nameLabel,name);
+const unitBox=document.createElement("div"),unitLabel=document.createElement("label"),unit=document.createElement("select");unitLabel.textContent="Portion";units.forEach((entry,index)=>{const opt=document.createElement("option");opt.value=index;opt.textContent=entry.label;unit.append(opt);});unit.value=item.unit;unit.addEventListener("change",()=>{item.unit=Number(unit.value);recalculateReview();});unitBox.append(unitLabel,unit);
+const quantityBox=document.createElement("div"),quantityLabel=document.createElement("label"),quantity=document.createElement("input");quantity.type="number";quantity.min=".25";quantity.max="30";quantity.step=".25";quantity.value=item.quantity;quantityLabel.textContent="Count";quantity.addEventListener("input",()=>{item.quantity=Number(quantity.value);recalculateReview();});quantityBox.append(quantityLabel,quantity);
+const densityBox=document.createElement("div"),densityLabel=document.createElement("label"),density=document.createElement("input");density.type="number";density.min="1";density.max="900";density.step="1";density.value=item.kcalPer100g;density.title="Calories per 100 grams";densityLabel.textContent="kcal/100g";density.addEventListener("input",()=>{item.kcalPer100g=Number(density.value);recalculateReview();});densityBox.append(densityLabel,density);
+const remove=document.createElement("button");remove.type="button";remove.className="remove";remove.title="Remove food";remove.setAttribute("aria-label","Remove "+(item.name||"food item"));remove.textContent="×";remove.addEventListener("click",()=>{reviewItems=reviewItems.filter(x=>x.id!==item.id);showReview();});
+row.append(nameBox,unitBox,quantityBox,densityBox,remove);root.append(row);
+});recalculateReview();
+}
+$("addReviewItem").addEventListener("click",()=>{if(reviewItems.length>=30){$("reviewStatus").textContent="Limit is 30 items per meal.";return;}reviewItems.push(makeReviewItem());showReview();});
+$("saveReviewed").addEventListener("click",()=>{
+if(!user){$("reviewStatus").textContent="Open your local profile first.";return;}
+if(!reviewItems.length){$("reviewStatus").textContent="Add at least one food item.";return;}
+if(reviewItems.some(x=>!x.name.trim()||!(x.quantity>0&&x.quantity<=30)||!(x.kcalPer100g>0&&x.kcalPer100g<=900))){$("reviewStatus").textContent="Check names, quantities and kcal per 100g values.";return;}
+const time=new Date(),date=localDate(time),type=$("mealType").value;
+const added=reviewItems.map(x=>({id:crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random(),food:x.name.trim()+" ("+x.quantity+" × "+units[x.unit].label+")",calories:reviewKcal(x),type,date,timestamp:time.toISOString()}));
+records.push(...added);
+if(persist()){reviewItems=[];showReview();$("reviewStatus").textContent="Reviewed meal saved with "+added.length+" food item(s).";$("date").value=date;render();}else{records.splice(-added.length,added.length);}
+});
+reviewItems.push(makeReviewItem({name:"",unit:1,kcalPer100g:120}));showReview();
+let deferredInstall=null;
+window.addEventListener("beforeinstallprompt",event=>{event.preventDefault();deferredInstall=event;$("installApp").classList.remove("hidden");});
+$("installApp").addEventListener("click",async()=>{
+if(deferredInstall){deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;$("installApp").classList.add("hidden");}
+else{$("reviewStatus").textContent="Use your browser's Add to Home Screen / Install App menu.";}
+});
+window.addEventListener("appinstalled",()=>{$("installApp").classList.add("hidden");});
+if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}
+
 render();
 })();
 </script>
