@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0a1020"><meta name="description" content="MealLens — a personal food-photo calorie journal by Harsh Dalai.">
+<title>MealLens · Food & Calorie Journal</title>
+<style>
+:root{color-scheme:dark;--bg:#090e1b;--surface:#141e31;--stroke:#30415b;--txt:#edf5ff;--muted:#a1b1c8;--accent:#87e5be;--purple:#baaeff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 75% 0,#30456e40,transparent 60%),var(--bg);color:var(--txt);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:1080px;margin:auto;padding:20px 22px 80px}nav{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:10px 0 65px}nav a{color:#c2d4e7;text-decoration:none;font-size:14px}.brand{font-weight:800;font-size:20px;letter-spacing:-.5px}.brand span{color:var(--accent)}
+h1{font-size:clamp(35px,5vw,60px);letter-spacing:-.055em;line-height:1.12;margin:10px 0 14px}h2{letter-spacing:-.035em;font-size:23px;margin:0 0 14px}p{color:var(--muted)}.eyebrow{color:var(--accent);font-size:12px;text-transform:uppercase;letter-spacing:.15em;font-weight:700}.hero{margin-bottom:42px}.hero p{max-width:670px}
+.columns{display:grid;grid-template-columns:1fr 1fr;gap:20px}.card{background:linear-gradient(160deg,#18233a,#10192b);border:1px solid var(--stroke);border-radius:19px;padding:26px;min-width:0}.wide{grid-column:1/-1}
+label{display:block;font-size:13px;color:#c8d5e7;font-weight:600;margin:16px 0 7px}input,select{width:100%;background:#0b1527;color:var(--txt);border:1px solid #4b5b74;border-radius:10px;padding:13px;font:inherit;outline-offset:4px}input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:3px}input[type=file]{font-size:13px}button{border:0;cursor:pointer;padding:12px 16px;border-radius:10px;font:700 14px system-ui;background:var(--accent);color:#0b1d20}button.secondary{background:#2b3852;color:#e0e9f5;border:1px solid #455a79}button:disabled{opacity:.45;cursor:not-allowed}.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.row>*{flex:1}.row button{flex:0 0 auto}
+.note{font-size:12px;color:#9cabbe}.status{font-size:13px;color:var(--accent);min-height:20px}.preview{display:none;width:100%;max-height:300px;object-fit:contain;background:#090f1d;border-radius:14px;margin-top:14px;border:1px solid var(--stroke)}.preview.active{display:block}
+.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.metric{border:1px solid #3b4c69;background:#111d31;padding:18px;border-radius:14px}.metric strong{display:block;font-size:27px;letter-spacing:-.04em;color:var(--accent)}.metric span{font-size:12px;color:var(--muted)}
+.history{display:flex;flex-direction:column;gap:10px}.entry{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:14px;border:1px solid #344762;background:#111d31;border-radius:11px}.entry strong{display:block}.entry small{color:var(--muted)}.entry .kcal{font-weight:800;color:var(--accent);white-space:nowrap}.entry button{background:transparent;color:#ffb5b5;border:1px solid #7c525c;padding:7px 10px;margin-left:10px}.badge{display:inline-block;font-size:11px;background:#202f4a;color:#cbd8eb;padding:4px 10px;border-radius:20px}
+.bar{width:100%;height:10px;background:#25344f;border-radius:12px;overflow:hidden;margin:14px 0}.bar>div{height:100%;width:0;background:linear-gradient(90deg,#66d7b1,#b49aff);transition:width .2s}
+.hidden{display:none!important}.utility{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.footer{padding-top:28px;font-size:12px;color:#8d9db7}
+@media(max-width:750px){nav{margin-bottom:35px}.columns{grid-template-columns:1fr}.card{padding:20px}.summary{grid-template-columns:1fr 1fr}.metric:last-child{grid-column:1/-1}main{padding:15px 15px 65px}}
+</style>
+</head>
+<body>
+<main>
+<nav><a class="brand" href="../">Meal<span>Lens.</span></a><a href="../">← Back to Harsh's portfolio</a></nav>
+<header class="hero"><span class="eyebrow">Project 01 / Food intelligence</span><h1>See your meals.<br>Understand your calories.</h1><p>Upload a food photo, optionally request an AI estimate once the secure backend is configured, and track meals over time. Your current journal stays in this browser.</p><span class="badge">Personal MVP · Browser-only storage</span></header>
+<div class="columns">
+<section class="card" aria-labelledby="profileTitle">
+<h2 id="profileTitle">Your journal</h2><p class="note">Choose a local profile name. This is not secure sign-in and does not sync across devices.</p>
+<label for="username">Profile name</label><div class="row"><input id="username" maxlength="32" placeholder="e.g. harsh" autocomplete="off"><button id="switchUser" type="button">Open</button></div>
+<p class="status" id="profileStatus" role="status"></p>
+<label for="goal">Daily calorie target</label><div class="row"><input id="goal" type="number" min="500" max="8000" step="50" value="2000"><button class="secondary" type="button" id="saveGoal">Save target</button></div>
+<p class="note">Profiles are stored as separate entries in this browser's localStorage. Avoid shared devices for private food logs.</p>
+</section>
+<section class="card" aria-labelledby="summaryTitle">
+<h2 id="summaryTitle">Today's overview</h2><div class="summary">
+<div class="metric"><strong id="consumed">0</strong><span>Calories logged</span></div>
+<div class="metric"><strong id="remaining">2000</strong><span>Remaining to target</span></div>
+<div class="metric"><strong id="mealCount">0</strong><span>Meals today</span></div>
+</div><div class="bar" aria-hidden="true"><div id="progress"></div></div><p id="progressText" class="note">0% of your target</p>
+</section>
+<section class="card" aria-labelledby="logTitle">
+<h2 id="logTitle">Add a meal</h2>
+<label for="photo">Food photo (optional)</label><input id="photo" type="file" accept="image/*"><img class="preview" id="preview" alt="Selected food photo preview">
+<div class="row"><button class="secondary" type="button" id="analyze" disabled>Analyze photo with AI</button></div>
+<p class="note" id="aiStatus" role="status">AI analysis is not yet connected. A private server endpoint and model API credentials are required; no image is sent anywhere.</p>
+<label for="food">Food / meal description</label><input id="food" maxlength="100" placeholder="e.g. Rice, dal and vegetables">
+<div class="row">
+<div><label for="calories">Estimated calories (kcal)</label><input id="calories" type="number" min="1" max="10000" step="1" placeholder="e.g. 550"></div>
+<div><label for="mealType">Meal</label><select id="mealType"><option>Breakfast</option><option>Lunch</option><option>Dinner</option><option>Snack</option></select></div>
+</div>
+<div style="margin-top:20px" class="row"><button type="button" id="saveMeal">Save meal</button><span class="note">You can adjust an AI estimate before saving.</span></div>
+<p class="status" id="saveStatus" role="status"></p>
+</section>
+<section class="card" aria-labelledby="historyTitle">
+<div class="utility"><h2 id="historyTitle">Meal history</h2><button class="secondary" type="button" id="export">Export JSON</button></div>
+<label for="date">View date</label><input id="date" type="date"><div id="history" class="history" style="margin-top:15px"></div>
+<p class="note">Images are previewed only; they are not stored or exported. Meal descriptions, calories and timestamps are stored locally.</p>
+</section>
+</div>
+<div class="footer">MealLens is a prototype by Harsh Dalai. Photo-based calorie estimates can be inaccurate, particularly for oils, hidden ingredients and serving sizes. They are not medical or nutritional advice.</div>
+</main>
+<script>
+(function(){
+"use strict";
+const $=id=>document.getElementById(id), prefix="meallens:v1:", keyFor=s=>prefix+s;
+let user="", records=[], goal=2000, imageData=null;
+const localDate=d=>{const y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,"0"),day=String(d.getDate()).padStart(2,"0");return y+"-"+m+"-"+day;};
+$("date").value=localDate(new Date());
+function validName(name){return /^[a-zA-Z0-9_-]{2,32}$/.test(name);}
+function load(){
+if(!user)return;
+try{const data=JSON.parse(localStorage.getItem(keyFor(user))||"{}");records=Array.isArray(data.meals)?data.meals.filter(x=>x && Number.isFinite(Number(x.calories)) && Number(x.calories)>0):[];goal=(Number(data.goal)>=500&&Number(data.goal)<=8000)?Number(data.goal):2000;}catch(e){records=[];goal=2000;$("profileStatus").textContent="Stored data could not be read; fresh local journal loaded.";}
+$("goal").value=goal;render();
+}
+function persist(){try{localStorage.setItem(keyFor(user),JSON.stringify({goal,meals:records}));return true;}catch(e){$("saveStatus").textContent="Browser storage is unavailable or full; changes were not saved.";return false;}}
+function render(){
+const today=localDate(new Date()), todays=records.filter(x=>x.date===today), total=todays.reduce((n,x)=>n+Number(x.calories),0);
+$("consumed").textContent=Math.round(total).toLocaleString();$("remaining").textContent=Math.round(goal-total).toLocaleString();$("mealCount").textContent=todays.length;
+const pct=goal?Math.round(100*total/goal):0;$("progress").style.width=Math.min(100,Math.max(0,pct))+"%";$("progressText").textContent=pct+"% of your daily calorie target";
+const day=$("date").value,list=records.filter(x=>x.date===day).sort((a,b)=>b.timestamp.localeCompare(a.timestamp));$("history").replaceChildren();
+if(!user){const p=document.createElement("p");p.className="note";p.textContent="Open a profile first to begin."; $("history").append(p);return;}
+if(!list.length){const p=document.createElement("p");p.className="note";p.textContent="No meals saved for this date."; $("history").append(p);return;}
+list.forEach(item=>{
+const el=document.createElement("div");el.className="entry";
+const left=document.createElement("div"),title=document.createElement("strong"),meta=document.createElement("small");
+title.textContent=item.food;meta.textContent=item.type+" · "+new Date(item.timestamp).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});left.append(title,meta);
+const right=document.createElement("div"),kcal=document.createElement("span"),del=document.createElement("button");kcal.className="kcal";kcal.textContent=item.calories+" kcal";del.textContent="Delete";del.type="button";del.setAttribute("aria-label","Delete "+item.food);del.addEventListener("click",()=>{records=records.filter(x=>x.id!==item.id);persist();render();});right.append(kcal,del);el.append(left,right);$("history").append(el);
+});
+}
+$("switchUser").addEventListener("click",()=>{const name=$("username").value.trim().toLowerCase();if(!validName(name)){$("profileStatus").textContent="Use 2–32 letters, numbers, underscores or hyphens.";return;}user=name;load();$("profileStatus").textContent="Local profile “"+user+"” is open.";});
+$("saveGoal").addEventListener("click",()=>{if(!user){$("profileStatus").textContent="Open a profile first.";return;}const value=Number($("goal").value);if(!Number.isFinite(value)||value<500||value>8000){$("saveStatus").textContent="Target must be between 500 and 8000 kcal.";return;}goal=value;if(persist()){$("saveStatus").textContent="Daily target saved.";render();}});
+$("photo").addEventListener("change",()=>{
+const file=$("photo").files[0];imageData=null;$("preview").classList.remove("active");
+if(!file)return;if(!file.type.startsWith("image/")||file.size>8*1024*1024){$("aiStatus").textContent="Select an image smaller than 8 MB.";return;}
+const reader=new FileReader();reader.onload=()=>{imageData=reader.result;$("preview").src=imageData;$("preview").classList.add("active");$("aiStatus").textContent="Photo ready. AI estimation needs a secure server endpoint; enter calories manually for now."};reader.readAsDataURL(file);
+});
+$("saveMeal").addEventListener("click",()=>{
+if(!user){$("saveStatus").textContent="Open a profile before saving.";return;}
+const food=$("food").value.trim(),cal=Number($("calories").value);if(!food||!Number.isFinite(cal)||cal<1||cal>10000){$("saveStatus").textContent="Enter a meal name and a calorie value between 1 and 10000.";return;}
+const stamp=new Date();records.push({id:crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random(),food,calories:Math.round(cal),type:$("mealType").value,date:localDate(stamp),timestamp:stamp.toISOString()});
+if(persist()){$("saveStatus").textContent="Meal saved in this browser.";$("food").value="";$("calories").value="";$("photo").value="";imageData=null;$("preview").classList.remove("active");render();}
+});
+$("date").addEventListener("change",render);
+$("export").addEventListener("click",()=>{
+if(!user){$("saveStatus").textContent="Open a profile to export.";return;}
+const data=JSON.stringify({version:1,username:user,goal,meals:records},null,2);const blob=new Blob([data],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="meallens-"+user+"-"+localDate(new Date())+".json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+});
+$("analyze").addEventListener("click",()=>{$("aiStatus").textContent="AI is not configured. Never paste a private Gemini API key into a public GitHub Pages website.";});
+render();
+})();
+</script>
+</body></html>
