@@ -1,0 +1,19 @@
+{
+  "id": "/projects/calorie-tracker/",
+  "name": "MealLens — Calorie Journal",
+  "short_name": "MealLens",
+  "description": "Track meals and review portions in familiar Indian household measures.",
+  "start_url": "/projects/calorie-tracker/",
+  "scope": "/projects/calorie-tracker/",
+  "display": "standalone",
+  "background_color": "#090e1b",
+  "theme_color": "#0a1020",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
